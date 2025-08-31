@@ -1,0 +1,922 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Tech Product Showcase</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Arial', sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            color: #333;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        header {
+            text-align: center;
+            margin-bottom: 40px;
+            color: white;
+        }
+
+        h1 {
+            font-size: 2.5rem;
+            margin-bottom: 10px;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.3);
+        }
+
+        .subtitle {
+            font-size: 1.2rem;
+            opacity: 0.9;
+        }
+
+        .controls {
+            background: white;
+            padding: 20px;
+            border-radius: 15px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+            margin-bottom: 30px;
+            display: flex;
+            gap: 20px;
+            align-items: center;
+            flex-wrap: wrap;
+        }
+
+        .search-box {
+            flex: 1;
+            min-width: 250px;
+        }
+
+        .search-box input {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #ddd;
+            border-radius: 8px;
+            font-size: 16px;
+            transition: border-color 0.3s;
+        }
+
+        .search-box input:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+
+        .filter-buttons {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        .filter-btn {
+            padding: 10px 20px;
+            background: #f8f9fa;
+            border: 2px solid #ddd;
+            border-radius: 25px;
+            cursor: pointer;
+            transition: all 0.3s;
+            font-weight: 500;
+        }
+
+        .filter-btn:hover {
+            background: #667eea;
+            color: white;
+            border-color: #667eea;
+        }
+
+        .filter-btn.active {
+            background: #764ba2;
+            color: white;
+            border-color: #764ba2;
+        }
+
+        .products-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 25px;
+            margin-bottom: 30px;
+        }
+
+        .product-card {
+            background: white;
+            border-radius: 15px;
+            overflow: hidden;
+            box-shadow: 0 5px 20px rgba(0,0,0,0.1);
+            transition: all 0.3s;
+            cursor: pointer;
+        }
+
+        .product-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 15px 40px rgba(0,0,0,0.2);
+        }
+
+        .product-image {
+            height: 200px;
+            background: linear-gradient(45deg, #667eea, #764ba2);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 4rem;
+            color: white;
+            position: relative;
+        }
+
+        .product-info {
+            padding: 20px;
+        }
+
+        .product-name {
+            font-size: 1.4rem;
+            font-weight: bold;
+            margin-bottom: 8px;
+            color: #333;
+        }
+
+        .product-category {
+            color: #667eea;
+            font-weight: 500;
+            margin-bottom: 10px;
+            text-transform: uppercase;
+            font-size: 0.9rem;
+        }
+
+        .product-price {
+            font-size: 1.5rem;
+            font-weight: bold;
+            color: #764ba2;
+            margin-bottom: 10px;
+        }
+
+        .product-description {
+            color: #666;
+            line-height: 1.5;
+            margin-bottom: 15px;
+        }
+
+        .product-actions {
+            display: flex;
+            gap: 10px;
+        }
+
+        .btn {
+            padding: 10px 20px;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: 500;
+            transition: all 0.3s;
+            text-decoration: none;
+            display: inline-block;
+            text-align: center;
+        }
+
+        .btn-primary {
+            background: #667eea;
+            color: white;
+        }
+
+        .btn-primary:hover {
+            background: #5a6fd8;
+        }
+
+        .btn-secondary {
+            background: #f8f9fa;
+            color: #333;
+            border: 1px solid #ddd;
+        }
+
+        .btn-secondary:hover {
+            background: #e9ecef;
+        }
+
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.8);
+            z-index: 1000;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .modal-content {
+            background: white;
+            padding: 30px;
+            border-radius: 15px;
+            max-width: 500px;
+            width: 90%;
+            position: relative;
+            animation: modalSlideIn 0.3s ease-out;
+        }
+
+        @keyframes modalSlideIn {
+            from {
+                opacity: 0;
+                transform: translateY(-50px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .close-btn {
+            position: absolute;
+            top: 15px;
+            right: 20px;
+            font-size: 2rem;
+            cursor: pointer;
+            color: #666;
+        }
+
+        .close-btn:hover {
+            color: #333;
+        }
+
+        .stats {
+            background: white;
+            padding: 20px;
+            border-radius: 15px;
+            box-shadow: 0 5px 20px rgba(0,0,0,0.1);
+            text-align: center;
+        }
+
+        .stats h3 {
+            margin-bottom: 15px;
+            color: #333;
+        }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+            gap: 20px;
+        }
+
+        .stat-item {
+            padding: 15px;
+            background: #f8f9fa;
+            border-radius: 10px;
+        }
+
+        .stat-number {
+            font-size: 2rem;
+            font-weight: bold;
+            color: #667eea;
+        }
+
+        .stat-label {
+            color: #666;
+            margin-top: 5px;
+        }
+
+        .hidden {
+            display: none !important;
+        }
+
+        .fade-in {
+            animation: fadeIn 0.5s ease-in;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+
+        @media (max-width: 768px) {
+            .controls {
+                flex-direction: column;
+                align-items: stretch;
+            }
+            
+            .filter-buttons {
+                justify-content: center;
+            }
+            
+            h1 {
+                font-size: 2rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1 id="mainTitle">🚀 Tech Product Showcase</h1>
+            <p class="subtitle" id="subtitle">Discover the latest in technology innovation</p>
+        </header>
+
+        <div class="controls">
+            <div class="search-box">
+                <input type="text" id="searchInput" placeholder="Search products..." />
+            </div>
+            <div class="filter-buttons">
+                <button class="filter-btn active" data-category="all">All Products</button>
+                <button class="filter-btn" data-category="smartphone">Smartphones</button>
+                <button class="filter-btn" data-category="laptop">Laptops</button>
+                <button class="filter-btn" data-category="wearable">Wearables</button>
+                <button class="filter-btn" data-category="smart-home">Smart Home</button>
+            </div>
+        </div>
+
+        <div class="products-grid" id="productsGrid">
+            <!-- Products will be dynamically generated here -->
+        </div>
+
+        <div class="stats">
+            <h3>Showcase Statistics</h3>
+            <div class="stats-grid">
+                <div class="stat-item">
+                    <div class="stat-number" id="totalProducts">0</div>
+                    <div class="stat-label">Total Products</div>
+                </div>
+                <div class="stat-item">
+                    <div class="stat-number" id="visibleProducts">0</div>
+                    <div class="stat-label">Visible Products</div>
+                </div>
+                <div class="stat-item">
+                    <div class="stat-number" id="totalViews">0</div>
+                    <div class="stat-label">Total Views</div>
+                </div>
+                <div class="stat-item">
+                    <div class="stat-number" id="avgPrice">$0</div>
+                    <div class="stat-label">Avg Price</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal for product details -->
+    <div class="modal" id="productModal">
+        <div class="modal-content">
+            <span class="close-btn" id="closeModal">&times;</span>
+            <div id="modalContent">
+                <!-- Modal content will be dynamically populated -->
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Product data
+        const products = [
+            {
+                id: 1,
+                name: "iPhone 15 Pro",
+                category: "smartphone",
+                price: 999,
+                description: "Latest iPhone with titanium design and A17 Pro chip.",
+                icon: "📱",
+                specs: ["A17 Pro Chip", "48MP Camera", "Titanium Build", "USB-C"]
+            },
+            {
+                id: 2,
+                name: "MacBook Air M3",
+                category: "laptop",
+                price: 1299,
+                description: "Ultra-thin laptop with M3 chip and all-day battery life.",
+                icon: "💻",
+                specs: ["M3 Chip", "18hr Battery", "13.6'' Display", "8GB RAM"]
+            },
+            {
+                id: 3,
+                name: "Apple Watch Series 9",
+                category: "wearable",
+                price: 399,
+                description: "Advanced health monitoring with double tap gesture.",
+                icon: "⌚",
+                specs: ["S9 Chip", "Double Tap", "Health Sensors", "45mm Display"]
+            },
+            {
+                id: 4,
+                name: "Google Pixel 8",
+                category: "smartphone",
+                price: 699,
+                description: "AI-powered photography with Google's Tensor G3 chip.",
+                icon: "📱",
+                specs: ["Tensor G3", "Magic Eraser", "Night Sight", "7 Years Updates"]
+            },
+            {
+                id: 5,
+                name: "Dell XPS 13",
+                category: "laptop",
+                price: 1199,
+                description: "Premium ultrabook with InfinityEdge display.",
+                icon: "💻",
+                specs: ["Intel i7", "13.4'' 4K", "16GB RAM", "512GB SSD"]
+            },
+            {
+                id: 6,
+                name: "Samsung Galaxy Watch6",
+                category: "wearable",
+                price: 329,
+                description: "Comprehensive health tracking with sleek design.",
+                icon: "⌚",
+                specs: ["Exynos W930", "Sleep Tracking", "GPS", "40mm Display"]
+            },
+            {
+                id: 7,
+                name: "Amazon Echo Studio",
+                category: "smart-home",
+                price: 199,
+                description: "High-fidelity smart speaker with 3D audio.",
+                icon: "🔊",
+                specs: ["360° Audio", "Alexa Built-in", "Zigbee Hub", "Voice Control"]
+            },
+            {
+                id: 8,
+                name: "Nest Thermostat",
+                category: "smart-home",
+                price: 129,
+                description: "Smart thermostat that learns your schedule.",
+                icon: "🌡️",
+                specs: ["Auto-Schedule", "Energy Saving", "Remote Control", "Voice Compatible"]
+            }
+        ];
+
+        // Global variables
+        let currentFilter = 'all';
+        let totalViews = 0;
+        let filteredProducts = products;
+
+        // DOM Elements
+        const productsGrid = document.getElementById('productsGrid');
+        const searchInput = document.getElementById('searchInput');
+        const filterButtons = document.querySelectorAll('.filter-btn');
+        const modal = document.getElementById('productModal');
+        const modalContent = document.getElementById('modalContent');
+        const closeModal = document.getElementById('closeModal');
+
+        // Initialize the application
+        function init() {
+            renderProducts(products);
+            updateStats();
+            attachEventListeners();
+            animateTitle();
+        }
+
+        // Render products in the grid
+        function renderProducts(productsToRender) {
+            productsGrid.innerHTML = '';
+            
+            if (productsToRender.length === 0) {
+                productsGrid.innerHTML = `
+                    <div style="grid-column: 1/-1; text-align: center; padding: 40px; color: white; font-size: 1.2rem;">
+                        No products found matching your criteria.
+                    </div>
+                `;
+                return;
+            }
+
+            productsToRender.forEach(product => {
+                const productCard = createProductCard(product);
+                productsGrid.appendChild(productCard);
+            });
+
+            // Add fade-in animation
+            const cards = productsGrid.querySelectorAll('.product-card');
+            cards.forEach((card, index) => {
+                setTimeout(() => {
+                    card.classList.add('fade-in');
+                }, index * 100);
+            });
+
+            filteredProducts = productsToRender;
+            updateStats();
+        }
+
+        // Create individual product card
+        function createProductCard(product) {
+            const card = document.createElement('div');
+            card.className = 'product-card';
+            card.dataset.category = product.category;
+            card.dataset.productId = product.id;
+
+            card.innerHTML = `
+                <div class="product-image">
+                    <span>${product.icon}</span>
+                </div>
+                <div class="product-info">
+                    <div class="product-category">${product.category.replace('-', ' ')}</div>
+                    <div class="product-name">${product.name}</div>
+                    <div class="product-price">$${product.price}</div>
+                    <div class="product-description">${product.description}</div>
+                    <div class="product-actions">
+                        <button class="btn btn-primary view-details">View Details</button>
+                        <button class="btn btn-secondary add-to-cart">Add to Cart</button>
+                    </div>
+                </div>
+            `;
+
+            // Add event listeners to the card
+            const viewDetailsBtn = card.querySelector('.view-details');
+            const addToCartBtn = card.querySelector('.add-to-cart');
+
+            viewDetailsBtn.addEventListener('click', (e) => {
+                e.stopPropagation();
+                showProductDetails(product);
+            });
+
+            addToCartBtn.addEventListener('click', (e) => {
+                e.stopPropagation();
+                addToCart(product);
+            });
+
+            card.addEventListener('click', () => {
+                incrementViews();
+                highlightCard(card);
+            });
+
+            return card;
+        }
+
+        // Show product details in modal
+        function showProductDetails(product) {
+            modalContent.innerHTML = `
+                <h2>${product.name}</h2>
+                <div style="font-size: 3rem; text-align: center; margin: 20px 0;">${product.icon}</div>
+                <p><strong>Category:</strong> ${product.category.replace('-', ' ')}</p>
+                <p><strong>Price:</strong> $${product.price}</p>
+                <p><strong>Description:</strong> ${product.description}</p>
+                <h3 style="margin-top: 20px;">Specifications:</h3>
+                <ul style="margin: 10px 0; padding-left: 20px;">
+                    ${product.specs.map(spec => `<li>${spec}</li>`).join('')}
+                </ul>
+                <div style="margin-top: 20px;">
+                    <button class="btn btn-primary" onclick="addToCart(${JSON.stringify(product).replace(/"/g, '&quot;')})">Add to Cart</button>
+                </div>
+            `;
+            
+            modal.style.display = 'flex';
+            incrementViews();
+        }
+
+        // Add to cart function
+        function addToCart(product) {
+            // Create visual feedback
+            const notification = document.createElement('div');
+            notification.style.cssText = `
+                position: fixed;
+                top: 20px;
+                right: 20px;
+                background: #4CAF50;
+                color: white;
+                padding: 15px 25px;
+                border-radius: 8px;
+                box-shadow: 0 5px 15px rgba(0,0,0,0.2);
+                z-index: 1001;
+                animation: slideInRight 0.3s ease-out;
+            `;
+            notification.innerHTML = `✅ ${product.name} added to cart!`;
+            
+            document.body.appendChild(notification);
+            
+            setTimeout(() => {
+                notification.style.animation = 'slideOutRight 0.3s ease-in';
+                setTimeout(() => {
+                    document.body.removeChild(notification);
+                }, 300);
+            }, 2000);
+
+            // Update cart count (simulated)
+            updateCartDisplay();
+        }
+
+        // Update cart display
+        function updateCartDisplay() {
+            let cartCount = parseInt(document.getElementById('cartCount')?.textContent || '0') + 1;
+            
+            if (!document.getElementById('cartCount')) {
+                const cartDisplay = document.createElement('div');
+                cartDisplay.style.cssText = `
+                    position: fixed;
+                    top: 20px;
+                    left: 20px;
+                    background: #667eea;
+                    color: white;
+                    padding: 10px 15px;
+                    border-radius: 25px;
+                    font-weight: bold;
+                    z-index: 999;
+                `;
+                cartDisplay.innerHTML = `🛒 Cart: <span id="cartCount">0</span>`;
+                document.body.appendChild(cartDisplay);
+            }
+            
+            document.getElementById('cartCount').textContent = cartCount;
+        }
+
+        // Highlight card on click
+        function highlightCard(card) {
+            // Remove previous highlights
+            document.querySelectorAll('.product-card').forEach(c => {
+                c.style.border = 'none';
+            });
+            
+            // Highlight current card
+            card.style.border = '3px solid #667eea';
+            card.style.boxShadow = '0 0 20px rgba(102, 126, 234, 0.4)';
+            
+            setTimeout(() => {
+                card.style.border = 'none';
+                card.style.boxShadow = '0 5px 20px rgba(0,0,0,0.1)';
+            }, 1500);
+        }
+
+        // Search functionality
+        function searchProducts() {
+            const query = searchInput.value.toLowerCase().trim();
+            let results = products;
+
+            // Filter by category first
+            if (currentFilter !== 'all') {
+                results = results.filter(product => product.category === currentFilter);
+            }
+
+            // Then filter by search query
+            if (query) {
+                results = results.filter(product => 
+                    product.name.toLowerCase().includes(query) ||
+                    product.description.toLowerCase().includes(query) ||
+                    product.category.toLowerCase().includes(query)
+                );
+            }
+
+            renderProducts(results);
+        }
+
+        // Filter by category
+        function filterByCategory(category) {
+            currentFilter = category;
+            
+            // Update active button
+            filterButtons.forEach(btn => {
+                btn.classList.remove('active');
+                if (btn.dataset.category === category) {
+                    btn.classList.add('active');
+                }
+            });
+
+            searchProducts(); // This will apply both filter and search
+        }
+
+        // Update statistics
+        function updateStats() {
+            const totalProductsEl = document.getElementById('totalProducts');
+            const visibleProductsEl = document.getElementById('visibleProducts');
+            const totalViewsEl = document.getElementById('totalViews');
+            const avgPriceEl = document.getElementById('avgPrice');
+
+            totalProductsEl.textContent = products.length;
+            visibleProductsEl.textContent = filteredProducts.length;
+            totalViewsEl.textContent = totalViews;
+
+            // Calculate average price of visible products
+            const avgPrice = filteredProducts.length > 0 
+                ? Math.round(filteredProducts.reduce((sum, p) => sum + p.price, 0) / filteredProducts.length)
+                : 0;
+            avgPriceEl.textContent = `$${avgPrice}`;
+
+            // Animate numbers
+            animateNumber(totalProductsEl, parseInt(totalProductsEl.textContent));
+            animateNumber(visibleProductsEl, parseInt(visibleProductsEl.textContent));
+            animateNumber(totalViewsEl, totalViews);
+        }
+
+        // Animate numbers
+        function animateNumber(element, target) {
+            const current = parseInt(element.textContent) || 0;
+            const increment = Math.ceil((target - current) / 20);
+            
+            if (current < target) {
+                element.textContent = current + increment;
+                setTimeout(() => animateNumber(element, target), 50);
+            } else {
+                element.textContent = target;
+            }
+        }
+
+        // Increment view counter
+        function incrementViews() {
+            totalViews++;
+            document.getElementById('totalViews').textContent = totalViews;
+        }
+
+        // Animate title
+        function animateTitle() {
+            const title = document.getElementById('mainTitle');
+            const colors = ['#ff6b6b', '#4ecdc4', '#45b7d1', '#96ceb4', '#feca57'];
+            let colorIndex = 0;
+
+            setInterval(() => {
+                title.style.color = colors[colorIndex];
+                colorIndex = (colorIndex + 1) % colors.length;
+            }, 2000);
+        }
+
+        // Attach event listeners
+        function attachEventListeners() {
+            // Search input
+            searchInput.addEventListener('input', debounce(searchProducts, 300));
+            searchInput.addEventListener('keypress', (e) => {
+                if (e.key === 'Enter') {
+                    searchProducts();
+                }
+            });
+
+            // Filter buttons
+            filterButtons.forEach(btn => {
+                btn.addEventListener('click', () => {
+                    filterByCategory(btn.dataset.category);
+                });
+            });
+
+            // Modal close events
+            closeModal.addEventListener('click', () => {
+                modal.style.display = 'none';
+            });
+
+            modal.addEventListener('click', (e) => {
+                if (e.target === modal) {
+                    modal.style.display = 'none';
+                }
+            });
+
+            // Keyboard events
+            document.addEventListener('keydown', (e) => {
+                if (e.key === 'Escape' && modal.style.display === 'flex') {
+                    modal.style.display = 'none';
+                }
+                
+                if (e.key === '/' && e.target !== searchInput) {
+                    e.preventDefault();
+                    searchInput.focus();
+                }
+            });
+
+            // Add dynamic subtitle updates
+            searchInput.addEventListener('focus', () => {
+                document.getElementById('subtitle').textContent = 'Start typing to search products...';
+            });
+
+            searchInput.addEventListener('blur', () => {
+                if (!searchInput.value) {
+                    document.getElementById('subtitle').textContent = 'Discover the latest in technology innovation';
+                }
+            });
+        }
+
+        // Debounce function for search
+        function debounce(func, wait) {
+            let timeout;
+            return function executedFunction(...args) {
+                const later = () => {
+                    clearTimeout(timeout);
+                    func(...args);
+                };
+                clearTimeout(timeout);
+                timeout = setTimeout(later, wait);
+            };
+        }
+
+        // Add some dynamic interactions
+        function addInteractiveFeatures() {
+            // Random product highlight
+            setInterval(() => {
+                const visibleCards = document.querySelectorAll('.product-card:not(.hidden)');
+                if (visibleCards.length > 0) {
+                    const randomCard = visibleCards[Math.floor(Math.random() * visibleCards.length)];
+                    randomCard.style.transform = 'scale(1.02)';
+                    setTimeout(() => {
+                        randomCard.style.transform = 'scale(1)';
+                    }, 1000);
+                }
+            }, 10000);
+
+            // Dynamic price updates (simulation)
+            setInterval(() => {
+                products.forEach(product => {
+                    // Randomly adjust prices by ±5%
+                    const variation = (Math.random() - 0.5) * 0.1;
+                    const newPrice = Math.round(product.price * (1 + variation));
+                    product.price = newPrice;
+                });
+                
+                if (Math.random() < 0.3) { // 30% chance to re-render
+                    renderProducts(filteredProducts);
+                }
+            }, 15000);
+        }
+
+        // Add CSS animations dynamically
+        function addDynamicStyles() {
+            const style = document.createElement('style');
+            style.textContent = `
+                @keyframes slideInRight {
+                    from {
+                        opacity: 0;
+                        transform: translateX(100px);
+                    }
+                    to {
+                        opacity: 1;
+                        transform: translateX(0);
+                    }
+                }
+                
+                @keyframes slideOutRight {
+                    from {
+                        opacity: 1;
+                        transform: translateX(0);
+                    }
+                    to {
+                        opacity: 0;
+                        transform: translateX(100px);
+                    }
+                }
+                
+                .product-card:hover .product-image {
+                    background: linear-gradient(45deg, #764ba2, #667eea);
+                }
+            `;
+            document.head.appendChild(style);
+        }
+
+        // Initialize everything when DOM is loaded
+        document.addEventListener('DOMContentLoaded', () => {
+            init();
+            addDynamicStyles();
+            addInteractiveFeatures();
+            
+            // Welcome message
+            setTimeout(() => {
+                console.log('🎉 Tech Product Showcase loaded successfully!');
+                console.log('💡 Tips: Use "/" to focus search, click products to highlight them!');
+            }, 1000);
+        });
+
+        // Add some fun easter eggs
+        let clickCount = 0;
+        document.addEventListener('click', () => {
+            clickCount++;
+            if (clickCount === 50) {
+                document.getElementById('subtitle').textContent = '🎉 Wow! You really love clicking things!';
+                setTimeout(() => {
+                    document.getElementById('subtitle').textContent = 'Discover the latest in technology innovation';
+                }, 3000);
+            }
+        });
+
+        // Console commands for demonstration
+        window.demoFunctions = {
+            addRandomProduct: () => {
+                const categories = ['smartphone', 'laptop', 'wearable', 'smart-home'];
+                const icons = ['📱', '💻', '⌚', '🏠'];
+                const randomProduct = {
+                    id: products.length + 1,
+                    name: `Demo Product ${products.length + 1}`,
+                    category: categories[Math.floor(Math.random() * categories.length)],
+                    price: Math.floor(Math.random() * 1000) + 100,
+                    description: 'A dynamically added demo product.',
+                    icon: icons[Math.floor(Math.random() * icons.length)],
+                    specs: ['Demo Spec 1', 'Demo Spec 2', 'Demo Spec 3']
+                };
+                products.push(randomProduct);
+                searchProducts();
+                console.log('Added random product:', randomProduct.name);
+            },
+            
+            clearSearch: () => {
+                searchInput.value = '';
+                searchProducts();
+                console.log('Search cleared');
+            },
+            
+            showStats: () => {
+                console.log('Current Stats:', {
+                    totalProducts: products.length,
+                    visibleProducts: filteredProducts.length,
+                    totalViews: totalViews,
+                    currentFilter: currentFilter
+                });
+            }
+        };
+
+        console.log('🛠️ Try these demo functions in console:');
+        console.log('demoFunctions.addRandomProduct() - Add a random product');
+        console.log('demoFunctions.clearSearch() - Clear search');
+        console.log('demoFunctions.showStats() - Show current statistics');
+    </script>
+</body>
+</html>
